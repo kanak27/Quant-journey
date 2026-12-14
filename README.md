@@ -14,7 +14,9 @@ Quant Journey/
 ├── PCA.ipynb                             # Principal component analysis
 ├── Factor Models/                       # Asset pricing — see Factor Models/README.md
 │   ├── CAPM.ipynb                       # CAPM — beta, alpha, Security Market Line (multi-window)
-│   └── Fama-French.ipynb                # 3-factor: market + size (SMB) + value (HML)
+│   ├── Fama-French.ipynb                # 3-factor: market + size (SMB) + value (HML)
+│   ├── Momentum.ipynb                   # 12-1 momentum long-short with Indian transaction costs
+│   └── Factor Comparison.ipynb          # CAPM vs Fama-French 3 vs Carhart 4 on identical data
 ├── Time Series and Volatility/          # Stationarity, autocorrelation, ARIMA, GARCH
 │   ├── ADF.ipynb                        # Stationarity testing — ADF test
 │   ├── ACF and PACF.ipynb               # Autocorrelation & partial autocorrelation
@@ -156,8 +158,8 @@ Where the mean has no structure, the *variance* clearly does. Fits a GARCH(1,1) 
 
 ---
 
-### 6. `Factor Models/` — Asset Pricing: CAPM, Fama-French & the Security Market Line
-> Now in the **`Factor Models/`** folder (CAPM + Fama-French), with a full **[CAPM vs Fama-French comparison](Factor%20Models/README.md)**.
+### 6. `Factor Models/` — Asset Pricing: CAPM, Fama-French, Momentum & the Security Market Line
+> Now in the **`Factor Models/`** folder (CAPM, Fama-French, Momentum), all on one window (Apr 2021 – Mar 2026), with a full **[CAPM vs Fama-French vs Carhart comparison and momentum results](Factor%20Models/README.md)**. Headline: momentum long-short earned a 0.48 net Sharpe vs Nifty's 0.21 and survives realistic Indian costs with a 4× margin, but its alpha is not statistically significant over five years.
 
 Two connected exercises. First, the CAPM **characteristic line** for a single stock (Reliance vs the Nifty). Then a **cross-sectional test of CAPM** across the whole Nifty 50 — building the **Security Market Line (SML)** and checking, over two look-back windows, whether average returns actually rise with beta the way theory predicts.
 
@@ -272,7 +274,8 @@ This repo tracks a structured 7-month plan (April → November 2026) toward quan
 
 - [x] CAPM — alpha, beta, systematic vs idiosyncratic risk
 - [x] Fama-French 3-Factor Model on NSE data
-- [ ] Momentum factor (Jegadeesh-Titman)
+- [x] Momentum factor (Jegadeesh-Titman), with Indian transaction costs
+- [x] Carhart 4-factor comparison (CAPM vs Fama-French 3 vs Carhart 4)
 - [ ] ML for return prediction — Random Forest, XGBoost
 - [ ] Walk-forward cross-validation (avoid look-ahead bias)
 - [ ] Backtesting a momentum strategy on QuantConnect
