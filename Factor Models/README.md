@@ -1,48 +1,84 @@
 # Factor Models 📊
 
-Asset-pricing models applied to the Nifty 50, moving from one factor to several. Each notebook estimates **per-stock** risk exposures by regressing a stock's daily excess return on one or more factor-return series, over a 5-year window.
+Asset-pricing models applied to the Nifty 50, from one factor to four, plus the momentum strategy behind the fourth. All notebooks share **one universe, one window and one risk-free rate**, so their results compare directly.
 
 ```
 Factor Models/
-├── CAPM.ipynb           # Single factor: market. Beta, alpha, Security Market Line (multi-window)
-├── Fama-French.ipynb    # Three factors: market + size (SMB) + value (HML)
-└── (momentum — planned) # Carhart 4-factor: adds WML
+├── CAPM.ipynb                # Single factor: beta, alpha, Security Market Line (2- and 5-year windows)
+├── Fama-French.ipynb         # Three factors: market + size (SMB) + value (HML)
+├── Momentum.ipynb            # 12-1 momentum long-short (Q5 − Q1) with Indian transaction costs
+└── Factor Comparison.ipynb   # CAPM vs Fama-French 3 vs Carhart 4 on identical data
 ```
 
-Both notebooks share the same universe (the current 50 Nifty constituents), the same 5-year daily window, and the same method — a time-series regression per stock — so their per-stock outputs are directly comparable.
+| Setting | Value |
+|---|---|
+| Universe | Today's 50 Nifty constituents |
+| Window | **1 Apr 2021 – 31 Mar 2026** (five Indian financial years, FY22–FY26) |
+| Risk-free rate | 6.5% a year |
+| Data | Yahoo Finance via `yfinance`: adjusted close for returns, unadjusted close × shares for market cap |
+| Momentum signal | Sum of monthly returns over months *t−13* to *t−2* (skips the latest month); top quintile long, bottom quintile short, monthly rebalance |
+
+The window opens in the Covid second wave. Momentum's first portfolio (April 2021) is ranked on the March 2020 crash and the rebound that followed.
 
 ---
 
-## CAPM vs. Fama-French — what the second factor set buys you
+## CAPM vs Fama-French vs Carhart
 
-Running both on the identical 50 stocks and window lets us ask the core empirical question: **does adding size and value to the market factor explain stock returns better, and does it shrink the "alpha" CAPM leaves behind?**
+Every stock is regressed three times on exactly the same days, with Newey-West (HAC) standard errors. Models are compared on **adjusted R²**: plain R² can't fall when a regressor is added, so "R² went up" proves nothing on its own.
 
-| Metric (50 stocks, 5-year daily) | CAPM (1-factor) | Fama-French (3-factor) |
-|---|---|---|
-| Mean R² | 0.27 | **0.33** |
-| Stocks with higher R² under FF3 | — | **50 / 50** |
-| Mean market beta | 0.99 | 1.00 |
-| Correlation of market betas across models | — | **0.985** |
-| Mean \|alpha\| (annualised) | ~11.6% | ~11.0% |
-| Stocks whose \|alpha\| shrank under FF3 | — | **28 / 50** |
+| 50 stocks, daily | CAPM | Fama-French 3 | Carhart 4 |
+|---|---|---|---|
+| Mean adjusted R² | 0.266 | 0.334 | 0.348 |
+| Stocks better than the previous model | — | 50 / 50 | 38 / 50 |
+| Significant new loadings (\|t\| > 2) | — | SMB 40, HML 40 | WML 33 |
+| Mean \|alpha\| (annualised) | 11.6% | 11.7% | 10.2% |
+| Stocks with \|t(alpha)\| > 2 | 7 | 8 | 5 |
+| Mean market beta | 0.99 | 0.98 | 0.96 |
 
-Four things stand out:
+**Size and value earn their place.** Adjusted R² rises for every stock, by 0.07 on average, and both loadings are significant for 40 of 50 names. Value sorts the way theory predicts: metals and PSUs (Hindalco, ONGC, Tata Steel, Coal India) load strongly positive on HML; Hindustan Unilever, Asian Paints, Max Healthcare and Nestlé load negative.
 
-**Market beta barely moves.** The market loadings from the two models correlate 0.985, with a mean absolute difference of just 0.04. Adding size and value doesn't distort how sensitive each stock is to the market — a stock's market beta is a robust quantity, and CAPM already captures it well.
+**Momentum adds a smaller, real increment.** Adjusted R² improves for 38 of 50 stocks and alpha shrinks for 39. For Adani Ports and Adani Enterprises, more than half of CAPM's "alpha" turns out to be momentum exposure (9.4% → 4.4% and 11.4% → 4.6%).
 
-**Three factors explain more variance — for every stock.** Mean R² rises from 0.27 to 0.33, and it improves for all 50 names, not just on average. Size and value carry genuine explanatory power for these stocks' daily co-movement beyond the market alone.
+**Market beta is less stable than it first looks.** Market betas from CAPM and Carhart correlate 0.82. In this window value and momentum both moved with the market (correlations 0.31 and 0.26), so adding them takes over part of what CAPM had attributed to market beta.
 
-**Alphas shrink, but only modestly.** Mean absolute alpha falls slightly (~11.6% → ~11.0% annualised) and drops for 28 of 50 stocks. Some of what CAPM labelled "abnormal return" was really compensation for size/value exposure. But the alphas stay large — because their real inflation comes from **survivorship bias** (today's constituents applied backward) and the particular sample window, neither of which a three-factor model fixes.
+**The large alphas are mostly survivorship.** BEL (43% a year), Max Healthcare (30%), Coal India (29%), NTPC and ONGC (23% each) sit in today's index partly *because* they rallied. The negative end is the de-rating of quality, consumption and IT: TCS (−11%), HDFC Life (−9%), HUL and Asian Paints (−8%), Infosys, Wipro and HDFC Bank (−7%). Factors trim these alphas but cannot remove a bias in how the universe was chosen.
 
-**The value factor does real work; the size factor is weak here.** HML loads as theory predicts — deep-value cyclicals (ONGC, Coal India, Hindalco, Tata Steel, NTPC) load strongly positive, while growth/quality names (Eternal, Asian Paints, HUL, Nestlé) load negative. SMB is the weak link: the universe is 50 *large* caps, so "small" only means relatively smaller large-caps, and the size factor mostly picks up high-beta mid-tier names rather than a true small-cap premium.
+### What the factors earned
+
+| Factor | Annual return | Volatility | t-stat |
+|---|---|---|---|
+| Market (excess of risk-free) | 3.0% | 13.8% | 0.48 |
+| SMB (size) | 0.8% | 8.2% | 0.22 |
+| HML (value) | −0.1% | 11.9% | −0.01 |
+| WML (momentum) | 10.7% | 16.2% | 1.46 |
+
+None is statistically significant: five years can't establish a premium, not even the market's. Unusually, momentum correlates *positively* with value (+0.25). Over this period the winners were the value names, so momentum largely rode the PSU and metals rally.
 
 ---
 
-## Caveats (both models)
+## Momentum strategy
 
-- **Self-built factors from 50 large caps**, not the whole market — SMB especially is noisy. The IIM Ahmedabad India factor library (built from the full universe) is the more robust source, and a good next step for validation.
-- **Static end-of-period sort** — size/value buckets are formed once (at the formation date) and applied across the whole 5-year history, which is look-ahead in the factor construction. A proper build rebalances annually with point-in-time data.
-- **Survivorship bias** — using the current Nifty 50 backward over-represents past winners.
-- **Equal-weighted buckets** (the real Fama-French uses value-weighting), **financials** (~40% of the index) whose book equity isn't comparable to industrials, **shallow/patchy yfinance fundamentals** (e.g. one or two book-equity values look wrong), and the **Tata Motors (TMPV) demerger-day** artifact, cleaned in CAPM but not yet in Fama-French.
+| Apr 2021 – Mar 2026 | Momentum gross | Momentum net | Nifty 50 |
+|---|---|---|---|
+| CAGR | 9.3% | 6.7% | 8.7% |
+| Volatility | 16.2% | 16.2% | 13.4% |
+| Sharpe | 0.63 | 0.48 | 0.21 |
+| Max drawdown | −21.0% | −22.8% | −14.8% |
 
-These are learning-scale simplifications: the notebooks are built to show *how* the models work and *how they differ*, not to deliver a publication-grade factor study.
+- **Costs:** the long leg is cash delivery and only the change in weights is traded. The short leg is stock futures, rolled in full every month because Indian stock futures are physically settled. Blended cost ≈ 8.2 bps per side; cost drag 2.4% a year.
+- **Break-even:** 34 bps per side, 4.2× the realistic cost.
+- **Market beta 0.19:** close to market-neutral.
+- **Alpha:** 9.7% a year after CAPM (t = 1.28) and 9.2% after Fama-French 3 (t = 1.47), with a 0.92 loading on SMB. Positive and economically large, but **not statistically significant** over 60 months; reaching t ≈ 2 would take roughly ten years of similar performance.
+
+**Sharpe for a long-short.** The short leg is futures, whose price already carries the risk-free rate, so the strategy earns (Q5 − Q1) + r_f per rupee of capital. Its excess return is therefore Q5 − Q1, and the risk-free rate is not subtracted again. Nifty's Sharpe does subtract it.
+
+---
+
+## Caveats
+
+- **Survivorship bias:** today's constituents applied backward inflate alphas and flatter momentum's long leg.
+- **Static size/value sort** on 31 Mar 2026 is look-ahead in SMB and HML. A proper build re-sorts every June on point-in-time fundamentals, which `yfinance` can't supply that far back.
+- **Self-built factors from 50 large caps:** "small" means smaller large caps. The IIM Ahmedabad India factor library, built from the full market, is the benchmark for validation.
+- **Known data issues, to fix:** Yahoo reports Infosys's book equity in USD (book-to-market 0.002 instead of about 0.2), and Tata Motors PV's book value predates the Oct 2025 demerger. Both shift a stock into the wrong HML bucket.
+- **Nifty is a price index** (no dividends), so the market factor understates total return by roughly the dividend yield.
+- **Equal-weighted** buckets and portfolios; the original Fama-French factors are value-weighted.
